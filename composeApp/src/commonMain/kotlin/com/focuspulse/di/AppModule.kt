@@ -1,5 +1,6 @@
 package com.focuspulse.di
 
+import com.focuspulse.data.local.LocalDataSource
 import com.focuspulse.data.remote.GoogleCalendarApi
 import com.focuspulse.data.repository.CalendarRepository
 import com.focuspulse.data.repository.CategoryRepository
@@ -41,6 +42,10 @@ val networkModule = module {
     singleOf(::GoogleCalendarApi)
 }
 
+val databaseModule = module {
+    singleOf(::LocalDataSource)
+}
+
 val repositoryModule = module {
     singleOf(::CalendarRepository)
     singleOf(::CategoryRepository)
@@ -63,6 +68,7 @@ val viewModelModule = module {
 
 val appModules = listOf(
     networkModule,
+    databaseModule,
     repositoryModule,
     domainModule,
     viewModelModule,

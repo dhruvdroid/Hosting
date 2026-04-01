@@ -16,7 +16,8 @@ pluginManagement {
     }
 }
 
-dependencyResolution {
+@Suppress("UnstableApiUsage")
+dependencyResolutionManagement {
     repositories {
         google {
             mavenContent {
