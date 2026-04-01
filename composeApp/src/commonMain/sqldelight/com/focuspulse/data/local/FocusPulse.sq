@@ -1,0 +1,84 @@
+-- Calendar Events table
+CREATE TABLE CalendarEventEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    googleEventId TEXT NOT NULL,
+    title TEXT NOT NULL,
+    description TEXT,
+    startTime TEXT NOT NULL,
+    endTime TEXT NOT NULL,
+    durationMinutes INTEGER NOT NULL,
+    isCreatedByUser INTEGER NOT NULL DEFAULT 0,
+    rsvpStatus TEXT NOT NULL DEFAULT 'NEEDS_ACTION',
+    categoryId TEXT,
+    suggestedCategoryId TEXT,
+    isCompleted INTEGER NOT NULL DEFAULT 0,
+    actualMinutesSpent INTEGER,
+    syncedAt TEXT NOT NULL,
+    FOREIGN KEY (categoryId) REFERENCES CategoryEntity(id),
+    FOREIGN KEY (suggestedCategoryId) REFERENCES CategoryEntity(id)
+);
+
+-- Categories table
+CREATE TABLE CategoryEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    targetPercentage INTEGER NOT NULL,
+    color INTEGER NOT NULL,
+    keywords TEXT NOT NULL,
+    isDefault INTEGER NOT NULL DEFAULT 0
+);
+
+-- Event queries
+selectAllEvents:
+SELECT * FROM CalendarEventEntity ORDER BY startTime ASC;
+
+selectEventsByDateRange:
+SELECT * FROM CalendarEventEntity
+WHERE startTime >= ? AND startTime < ?
+ORDER BY startTime ASC;
+
+selectTrackedEventsByDateRange:
+SELECT * FROM CalendarEventEntity
+WHERE startTime >= ? AND startTime < ?
+AND (isCreatedByUser = 1 OR rsvpStatus = 'ACCEPTED')
+ORDER BY startTime ASC;
+
+selectEventById:
+SELECT * FROM CalendarEventEntity WHERE id = ?;
+
+insertEvent:
+INSERT OR REPLACE INTO CalendarEventEntity(
+    id, googleEventId, title, description, startTime, endTime,
+    durationMinutes, isCreatedByUser, rsvpStatus, categoryId,
+    suggestedCategoryId, isCompleted, actualMinutesSpent, syncedAt
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateEventCategory:
+UPDATE CalendarEventEntity
+SET categoryId = ?, suggestedCategoryId = ?
+WHERE id = ?;
+
+updateEventCompletion:
+UPDATE CalendarEventEntity
+SET isCompleted = ?, actualMinutesSpent = ?
+WHERE id = ?;
+
+deleteEvent:
+DELETE FROM CalendarEventEntity WHERE id = ?;
+
+deleteEventsBefore:
+DELETE FROM CalendarEventEntity WHERE syncedAt < ?;
+
+-- Category queries
+selectAllCategories:
+SELECT * FROM CategoryEntity ORDER BY name ASC;
+
+selectCategoryById:
+SELECT * FROM CategoryEntity WHERE id = ?;
+
+insertCategory:
+INSERT OR REPLACE INTO CategoryEntity(id, name, targetPercentage, color, keywords, isDefault)
+VALUES (?, ?, ?, ?, ?, ?);
+
+deleteCategory:
+DELETE FROM CategoryEntity WHERE id = ?;
